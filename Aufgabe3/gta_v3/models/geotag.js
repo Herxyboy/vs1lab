@@ -11,8 +11,13 @@
  */
 class GeoTag {
 
-    // TODO: ... your code here ...
-    
+    constructor(name, latitude, longitude, hashtag) {
+        this.name = name;
+        this.latitude = parseFloat(latitude);
+        this.longitude = parseFloat(longitude);
+        this.hashtag = hashtag;
+    }
+
 }
 
 module.exports = GeoTag;
