@@ -37,10 +37,10 @@
                     <legend>Add a new GeoTag</legend>
                     
                     <label for="tag-latitude">Latitude:</label>
-                    <input type="text" id="tag-latitude" name="latitude_field_name" value="49.01379" readonly />
+                    <input type="text" id="tag-latitude" name="latitude_field_name" value="<%= latitude %>" readonly />
 
                     <label for="tag-longitude">Longitude:</label>
-                    <input type="text" id="tag-longitude" name="longitude_field_name" value="8.390071" readonly />
+                    <input type="text" id="tag-longitude" name="longitude_field_name" value="<%= longitude %>" readonly />
 
                     <label for="tag-name">Name:</label>
                     <input type="text" id="tag-name" name="name_field_name" placeholder="e.g. Central Berlin" maxlength="10" required />
@@ -66,8 +66,8 @@
                         <label for="discovery-search">Search term or keywords:</label>
                         <input type="text" id="discovery-search" name="name_field_name" placeholder="e.g. Berlin" required />
                         <!--Versteckt-->
-                        <input type="hidden" id="discovery-latitude" name="latitude_field_name" value="" />
-                        <input type="hidden" id="discovery-longitude" name="longitude_field_name" value="" />
+                        <input type="hidden" id="discovery-latitude" name="latitude_field_name" value="<%= latitude %>" />
+                        <input type="hidden" id="discovery-longitude" name="longitude_field_name" value="<%= longitude %>" />
 
                         <input type="submit" value="Search" />
                     </div>
@@ -84,7 +84,7 @@
                     </ul>
                 </div>
 
-                <div id="map" class="discovery__map col-7">
+                <div id="map" class="discovery__map col-7" data-tags="<%= JSON.stringify(taglist) %>">
                     <img src="./images/mapview.jpg" alt="a map with locations" id="mapView" />
                     <p>Result map</p>
                 </div>
@@ -100,6 +100,8 @@
     <!-- Load JavaScripts
     ================================================== -->
     <!-- Placed at the end of the document so the pages load faster -->
+    <script src="./javascripts/location-helper.js"></script>
+    <script src="./javascripts/map-manager.js"></script>
     <script src="./javascripts/geotagging.js"></script>
 
 </body>
