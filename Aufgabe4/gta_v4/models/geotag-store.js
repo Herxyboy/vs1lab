@@ -26,13 +26,20 @@
 class InMemoryGeoTagStore{
 
     #geoTags = [];
+    #nextId = 1;
 
     addGeoTag(geotag) {
+        geotag.id = this.#nextId++;
         this.#geoTags.push(geotag);
+        return geotag;
     }
 
     removeGeoTag(name) {
         this.#geoTags = this.#geoTags.filter(tag => tag.name !== name);
+    }
+
+    getAllGeoTags() {
+        return [...this.#geoTags];
     }
 
     getNearbyGeoTags(latitude, longitude, radius) {
@@ -61,9 +68,6 @@ class InMemoryGeoTagStore{
         });
     }
 
-    /**
-     * Berechnet die Entfernung zwischen zwei Koordinaten in Kilometern (Haversine-Formel).
-     */
     #calculateDistanceKm(lat1, lon1, lat2, lon2) {
         const earthRadiusKm = 6371;
         const dLat = this.#degToRad(lat2 - lat1);
@@ -82,6 +86,44 @@ class InMemoryGeoTagStore{
         return deg * (Math.PI / 180);
     }
 
+    searchGeoTags(keyword) {
+        if (!keyword || keyword.trim() === "") {
+            return this.getAllGeoTags();
+        }
+        const lowerKeyword = keyword.toLowerCase();
+        return this.#geoTags.filter(tag => {
+            const nameMatch = tag.name && tag.name.toLowerCase().includes(lowerKeyword);
+            const hashtagMatch = tag.hashtag && tag.hashtag.toLowerCase().includes(lowerKeyword);
+            return nameMatch || hashtagMatch;
+        });
+    }
+
+    getGeoTagById(id) {
+        const numericId = parseInt(id, 10);
+        return this.#geoTags.find(tag => tag.id === numericId) || null;
+    }
+
+    updateGeoTagById(id, updatedData) {
+        const tag = this.getGeoTagById(id);
+        if (!tag) {
+            return null;
+        }
+        if (updatedData.name !== undefined) tag.name = updatedData.name;
+        if (updatedData.latitude !== undefined) tag.latitude = parseFloat(updatedData.latitude);
+        if (updatedData.longitude !== undefined) tag.longitude = parseFloat(updatedData.longitude);
+        if (updatedData.hashtag !== undefined) tag.hashtag = updatedData.hashtag;
+        return tag;
+    }
+
+    removeGeoTagById(id) {
+        const numericId = parseInt(id, 10);
+        const index = this.#geoTags.findIndex(tag => tag.id === numericId);
+        if (index === -1) {
+            return null;
+        }
+        const [removed] = this.#geoTags.splice(index, 1);
+        return removed;
+    }
 }
 
 module.exports = InMemoryGeoTagStore

@@ -110,7 +110,23 @@ router.post('/discovery', (req, res) => {
  * If 'latitude' and 'longitude' are available, it will be further filtered based on radius.
  */
 
-// TODO: ... your code here ...
+router.get('/api/geotags', (req, res) => {
+    const { searchterm, latitude, longitude } = req.query;
+
+    let result;
+    if (latitude && longitude) {
+        result = geoTagStore.searchNearbyGeoTags(
+            latitude,
+            longitude,
+            SEARCH_RADIUS_KM,
+            searchterm
+        );
+    } else {
+        result = geoTagStore.searchGeoTags(searchterm);
+    }
+
+    res.status(200).json(result);
+});
 
 
 /**
@@ -124,7 +140,18 @@ router.post('/discovery', (req, res) => {
  * The new resource is rendered as JSON in the response.
  */
 
-// TODO: ... your code here ...
+router.post('/api/geotags', (req, res) => {
+    const { name, latitude, longitude, hashtag } = req.body;
+
+    if (!name || latitude === undefined || longitude === undefined) {
+        return res.status(400).json({ error: 'name, latitude and longitude are required' });
+    }
+
+    const newTag = new GeoTag(name, latitude, longitude, hashtag || '');
+    const savedTag = geoTagStore.addGeoTag(newTag);
+
+    res.location(`/api/geotags/${savedTag.id}`).status(201).json(savedTag);
+});
 
 
 /**
@@ -137,7 +164,15 @@ router.post('/discovery', (req, res) => {
  * The requested tag is rendered as JSON in the response.
  */
 
-// TODO: ... your code here ...
+router.get('/api/geotags/:id', (req, res) => {
+    const tag = geoTagStore.getGeoTagById(req.params.id);
+
+    if (!tag) {
+        return res.status(404).json({ error: `GeoTag with id ${req.params.id} not found` });
+    }
+
+    res.status(200).json(tag);
+});
 
 
 /**
@@ -154,7 +189,16 @@ router.post('/discovery', (req, res) => {
  * The updated resource is rendered as JSON in the response. 
  */
 
-// TODO: ... your code here ...
+router.put('/api/geotags/:id', (req, res) => {
+
+    const updatedTag = geoTagStore.updateGeoTagById(req.params.id, req.body);
+
+    if (!updatedTag) {
+        return res.status(404).json({ error: `GeoTag with id ${req.params.id} not found` });
+    }
+
+    res.status(200).json(updatedTag);
+});
 
 
 /**
@@ -168,6 +212,15 @@ router.post('/discovery', (req, res) => {
  * The deleted resource is rendered as JSON in the response.
  */
 
-// TODO: ... your code here ...
+router.delete('/api/geotags/:id', (req, res) => {
+    const deletedTag = geoTagStore.removeGeoTagById(req.params.id);
+
+    if (!deletedTag) {
+        return res.status(404).json({ error: `GeoTag with id ${req.params.id} not found` });
+    }
+
+    res.status(200).json(deletedTag);
+
+});
 
 module.exports = router;

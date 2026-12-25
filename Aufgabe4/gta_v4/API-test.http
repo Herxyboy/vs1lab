@@ -1,0 +1,33 @@
+### 1. Alle GeoTags abrufen (GET)
+GET http://localhost:3000/api/geotags
+
+### 2. Neuen GeoTag erstellen (POST)
+POST http://localhost:3000/api/geotags
+Content-Type: application/json
+
+{
+    "name": "Test",
+    "latitude": 49.0138,
+    "longitude": 8.3951,
+    "hashtag": "#test"
+}
+
+### 3. GeoTag per ID auslesen (GET)
+GET http://localhost:3000/api/geotags/12
+
+### 4. GeoTag suchen (GET mit Query-Parametern)
+GET http://localhost:3000/api/geotags?searchterm=Test&latitude=49.0138&longitude=8.3951
+
+### 5. GeoTag aktualisieren (PUT)
+PUT http://localhost:3000/api/geotags/12
+Content-Type: application/json
+
+{
+  "hashtag": "#updated"
+}
+
+### 6. GeoTag löschen (DELETE)
+DELETE http://localhost:3000/api/geotags/12
+
+### 7. Gegenprüfung nach dem Löschen (sollte 404 Not Found liefern)
+GET http://localhost:3000/api/geotags/12
