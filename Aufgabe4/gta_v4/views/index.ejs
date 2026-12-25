@@ -82,6 +82,7 @@
                             <li><%= gtag.name %> ( <%= gtag.latitude %>,<%= gtag.longitude %>) <%= gtag.hashtag %> </li>
                         <% }); %>
                     </ul>
+                    <div id="pagination" class="pagination" aria-label="Pagination"></div>
                 </div>
 
                 <div id="map" class="discovery__map col-7" data-tags="<%= JSON.stringify(taglist) %>">

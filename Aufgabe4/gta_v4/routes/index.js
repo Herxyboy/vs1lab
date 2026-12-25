@@ -111,7 +111,7 @@ router.post('/discovery', (req, res) => {
  */
 
 router.get('/api/geotags', (req, res) => {
-    const { searchterm, latitude, longitude } = req.query;
+    const { searchterm, latitude, longitude, page, limit } = req.query;
 
     let result;
     if (latitude && longitude) {
@@ -123,6 +123,26 @@ router.get('/api/geotags', (req, res) => {
         );
     } else {
         result = geoTagStore.searchGeoTags(searchterm);
+    }
+
+    // Pagination nur anwenden, wenn page und/oder limit übergeben wurden
+    if (page !== undefined || limit !== undefined) {
+        const pageNum = Math.max(1, parseInt(page, 10) || 1);
+        const pageLimit = Math.max(1, parseInt(limit, 10) || 5);
+        const total = result.length;
+        const totalPages = Math.max(1, Math.ceil(total / pageLimit));
+        const safePage = Math.min(pageNum, totalPages);
+
+        const start = (safePage - 1) * pageLimit;
+        const paginatedTags = result.slice(start, start + pageLimit);
+
+        return res.status(200).json({
+            tags: paginatedTags,
+            page: safePage,
+            limit: pageLimit,
+            total: total,
+            totalPages: totalPages
+        });
     }
 
     res.status(200).json(result);

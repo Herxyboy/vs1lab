@@ -30,9 +30,13 @@ var GEOLOCATION_API = {
 
 // This is the real API
 // If there are problems with it, comment out the line
-GEOLOCATION_API = navigator.geolocation;
+//GEOLOCATION_API = navigator.geolocation;
 
 let mapManager = null;
+
+const ITEMS_PER_PAGE = 5;
+let currentPage = 1;
+let totalPages = 1;
 
 /**
  * TODO: 'updateLocation'
@@ -52,28 +56,8 @@ let mapManager = null;
     mapManager = new MapManager();
     mapManager.initMap(lat, lon);
     mapManager.updateMarkers(lat, lon, taglist);
-}
 
-function updateLocation() {
-    const lat = document.getElementById("tag-latitude").value;
-    const lon = document.getElementById("tag-longitude").value;
-
-    if (lat && lon) {
-        initMapWithCoordinates(lat, lon);
-    } else {
-        console.log("lol");
-        LocationHelper.findLocation(helper => {
-            const newLat = helper.latitude;
-            const newLon = helper.longitude;
-
-            document.getElementById("tag-latitude").value = newLat;
-            document.getElementById("tag-longitude").value = newLon;
-            document.getElementById("discovery-latitude").value = newLat;
-            document.getElementById("discovery-longitude").value = newLon;
-
-            initMapWithCoordinates(newLat, newLon);
-        });
-    }
+      fetchNearbyTags(lat, lon, "", 1);
 }
 
 /**
@@ -95,15 +79,72 @@ function updateDiscovery(lat, lon, tags) {
 }
 
 /**
+ * Zeichnet die Pagination-Buttons unter der Ergebnisliste.
+ */
+function renderPagination(lat, lon, searchterm, page, maxPages, shownCount, limit) {
+    const container = document.getElementById("pagination");
+    if (!container) return;
+    container.innerHTML = "";
+
+    currentPage = page;
+    totalPages = maxPages;
+
+    // Zurück-Pfeil (auf Seite 1 deaktiviert)
+    const prevBtn = document.createElement("button");
+    prevBtn.textContent = "«";
+    prevBtn.disabled = page <= 1;
+    prevBtn.addEventListener("click", () => {
+        if (currentPage > 1) {
+            fetchNearbyTags(lat, lon, searchterm, currentPage - 1);
+        }
+    });
+    container.appendChild(prevBtn);
+
+    // Seitennummern
+    for (let i = 1; i <= maxPages; i++) {
+        const pageBtn = document.createElement("button");
+        pageBtn.textContent = i;
+        if (i === page) {
+            pageBtn.classList.add("active");
+        }
+        pageBtn.addEventListener("click", () => {
+            if (i !== currentPage) {
+                fetchNearbyTags(lat, lon, searchterm, i);
+            }
+        });
+        container.appendChild(pageBtn);
+    }
+
+    // Vor-Pfeil (auf letzter Seite deaktiviert)
+    const nextBtn = document.createElement("button");
+    nextBtn.textContent = "»";
+    nextBtn.disabled = page >= maxPages;
+    nextBtn.addEventListener("click", () => {
+        if (currentPage < totalPages) {
+            fetchNearbyTags(lat, lon, searchterm, currentPage + 1);
+        }
+    });
+    container.appendChild(nextBtn);
+
+    // Anzeige z. B. "5/5" oder "1/5"
+    const info = document.createElement("span");
+    info.className = "pagination__info";
+    info.textContent = `${shownCount}/${limit}`;
+    container.appendChild(info);
+}
+
+/**
  * Ruft GeoTags per AJAX (HTTP GET mit Query-Parametern) vom Server ab
  */
-async function fetchNearbyTags(lat, lon, searchterm = "") {
+async function fetchNearbyTags(lat, lon, searchterm = "", page = 1) {
     const params = new URLSearchParams();
     if (searchterm) params.append("searchterm", searchterm);
     if (lat && lon) {
         params.append("latitude", lat);
         params.append("longitude", lon);
     }
+    params.append("page", page);
+    params.append("limit", ITEMS_PER_PAGE);
 
     try {
         const response = await fetch(`/api/geotags?${params.toString()}`, {
@@ -112,8 +153,9 @@ async function fetchNearbyTags(lat, lon, searchterm = "") {
         if (!response.ok) {
             throw new Error(`HTTP error! Status: ${response.status}`);
         }
-        const tags = await response.json();
-        updateDiscovery(lat, lon, tags);
+        const data = await response.json();
+        updateDiscovery(lat, lon, data.tags);
+        renderPagination(lat, lon, searchterm, data.page, data.totalPages, data.tags.length, data.limit);
     } catch (err) {
         console.error("Fehler beim Laden der GeoTags:", err);
     }
@@ -196,6 +238,8 @@ function updateLocation() {
 
 // Wait for the page to fully load its DOM content, then call updateLocation
 document.addEventListener("DOMContentLoaded", () => {
+
+    fetchNearbyTags("", "", "", 1);
 
     updateLocation();
 
